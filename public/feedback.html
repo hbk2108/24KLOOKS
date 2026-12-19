@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Share your experience with 24K Looks Salon Pune.">
+  <title>Share Your Experience | 24K Looks Salon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="24K Looks Salon home" data-salon-brand></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li><li><a href="/#about">About Us</a></li><li><a href="/#services">Services</a></li>
+          <li><a href="/#gallery">Gallery</a></li><li><a href="/#reviews">Reviews</a></li><li><a href="/#contact">Contact</a></li>
+          <li><a class="nav-cta" href="/#contact">Visit Us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="feedback-page">
+    <div class="container feedback-layout">
+      <div class="feedback-intro">
+        <span class="eyebrow">Your feedback matters</span>
+        <h1>Tell us about your 24K experience.</h1>
+        <p>This prototype preview does not submit or permanently store your information. A backend integration can be added later.</p>
+      </div>
+      <form class="feedback-form" id="feedback-form" novalidate>
+        <div class="form-field">
+          <label for="customer-name">Customer name</label>
+          <input id="customer-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="form-field">
+          <label>Rating</label>
+          <div class="rating-input" role="radiogroup" aria-label="Choose rating">
+            <input id="star5" name="rating" type="radio" value="5"><label for="star5" title="5 stars">★</label>
+            <input id="star4" name="rating" type="radio" value="4"><label for="star4" title="4 stars">★</label>
+            <input id="star3" name="rating" type="radio" value="3"><label for="star3" title="3 stars">★</label>
+            <input id="star2" name="rating" type="radio" value="2"><label for="star2" title="2 stars">★</label>
+            <input id="star1" name="rating" type="radio" value="1"><label for="star1" title="1 star">★</label>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="review">Written review</label>
+          <textarea id="review" name="review" minlength="10" required></textarea>
+        </div>
+        <div class="upload-grid">
+          <label class="upload-box">
+            <input id="photo-upload" type="file" accept="image/*" multiple>
+            <span><i class="fa-solid fa-camera"></i><br>Add photos</span>
+          </label>
+          <label class="upload-box">
+            <input id="video-upload" type="file" accept="video/*" multiple>
+            <span><i class="fa-solid fa-video"></i><br>Add videos</span>
+          </label>
+        </div>
+        <div class="previews" id="previews" aria-live="polite"></div>
+        <button class="btn" type="submit" style="margin-top:20px;width:100%">Submit Feedback</button>
+        <div class="form-message" id="form-message" role="status"></div>
+      </form>
+    </div>
+  </main>
+
+  <script src="/assets/config.js"></script>
+  <script src="/assets/site.js"></script>
+  <script>
+    const form = document.querySelector("#feedback-form");
+    const previews = document.querySelector("#previews");
+    const message = document.querySelector("#form-message");
+    const selectedFiles = [];
+
+    function addPreviews(input) {
+      [...input.files].forEach((file) => {
+        if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) return;
+        selectedFiles.push(file);
+        const item = document.createElement("div");
+        item.className = "preview-item";
+        const media = document.createElement(file.type.startsWith("image/") ? "img" : "video");
+        media.src = URL.createObjectURL(file);
+        if (media.tagName === "VIDEO") { media.controls = true; media.muted = true; }
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove preview");
+        remove.addEventListener("click", () => {
+          const index = selectedFiles.indexOf(file);
+          if (index >= 0) selectedFiles.splice(index, 1);
+          URL.revokeObjectURL(media.src);
+          item.remove();
+        });
+        item.append(media, remove);
+        previews.appendChild(item);
+      });
+    }
+    document.querySelector("#photo-upload").addEventListener("change", (event) => addPreviews(event.target));
+    document.querySelector("#video-upload").addEventListener("change", (event) => addPreviews(event.target));
+
+    form.addEventListener("submit", (event) => {
+      event.preventEventDefault?.();
+      event.preventDefault();
+      const name = form.elements.name.value.trim();
+      const review = form.elements.review.value.trim();
+      const rating = form.querySelector("input[name='rating']:checked");
+      message.className = "form-message";
+      if (!name || !rating || review.length < 10) {
+        message.textContent = "Please add your name, rating and a review of at least 10 characters.";
+        message.classList.add("error");
+        message.style.display = "block";
+        return;
+      }
+      message.textContent = "Thank you! Your feedback has been captured for this frontend demo.";
+      message.style.display = "block";
+      form.reset();
+      previews.innerHTML = "";
+      selectedFiles.splice(0);
+    });
+  </script>
+</body>
+</html>

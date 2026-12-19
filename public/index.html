@@ -1,1206 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Raddison Salon - Premium Beauty Experience</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: "Poppins", sans-serif;
-      }
-
-      :root {
-        --pastel-pink: #ffd6e0;
-        --pastel-lavender: #e6e6fa;
-        --pastel-mint: #ffd6e0;
-        --pastel-peach: #ffd6e0;
-        --pastel-blue: #e6e6fa;
-        --pastel-lilac: #d8bfd8;
-        --dark-text: #5d5d5d;
-        --accent: #ff6b8b;
-        --light: #fff9fb;
-        --gradient: linear-gradient(135deg, #ffd6e0, #e6e6fa);
-        --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-      }
-
-      body {
-        background: var(--light);
-        color: var(--dark-text);
-        overflow-x: hidden;
-      }
-
-      .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 20px;
-      }
-
-      header {
-        background: rgba(255, 255, 255, 0.98);
-        backdrop-filter: blur(20px);
-        padding: 0.8rem 0;
-        position: fixed;
-        width: 100%;
-        top: 0;
-        z-index: 1000;
-        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
-        transition: all 0.3s ease;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-      }
-
-      header.scrolled {
-        padding: 0.6rem 0;
-        background: rgba(255, 255, 255, 0.98);
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-      }
-
-      .navbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        height: 60px;
-      }
-
-      .logo {
-        font-family: "Playfair Display", serif;
-        font-size: 1.8rem;
-        font-weight: 700;
-        background: linear-gradient(135deg, var(--accent), var(--pastel-lilac));
-        background-clip: text;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0.5rem 0;
-      }
-
-      .logo i {
-        font-size: 1.5rem;
-        background: linear-gradient(135deg, var(--accent), var(--pastel-lilac));
-        background-clip: text;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-
-      .nav-links {
-        display: flex;
-        list-style: none;
-        gap: 1.2rem;
-        align-items: center;
-      }
-
-      .nav-links a {
-        text-decoration: none;
-        color: var(--dark-text);
-        font-weight: 500;
-        font-size: 0.95rem;
-        padding: 0.5rem 1rem;
-        border-radius: 20px;
-        transition: all 0.3s ease;
-        position: relative;
-        white-space: nowrap;
-      }
-
-      .nav-links a::after {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        width: 0;
-        height: 2px;
-        background: var(--accent);
-        transition: all 0.3s ease;
-        transform: translateX(-50%);
-      }
-
-      .nav-links a:hover,
-      .nav-links a.active {
-        color: var(--accent);
-        background: rgba(255, 107, 139, 0.08);
-      }
-
-      .nav-links a:hover::after,
-      .nav-links a.active::after {
-        width: 60%;
-      }
-
-      .auth-buttons {
-        display: flex;
-        gap: 0.8rem;
-        align-items: center;
-      }
-
-      .btn {
-        padding: 0.6rem 1.2rem;
-        border: none;
-        border-radius: 20px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        box-shadow: var(--shadow);
-        font-size: 0.9rem;
-        white-space: nowrap;
-      }
-
-      .btn-primary {
-        background: linear-gradient(135deg, var(--accent), #ff8fa3);
-        color: white;
-      }
-
-      .btn-outline {
-        background: transparent;
-        border: 1.5px solid var(--pastel-lilac);
-        color: var(--dark-text);
-      }
-
-      .btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-      }
-
-      .btn-primary:hover {
-        background: linear-gradient(135deg, #ff8fa3, var(--accent));
-      }
-
-      .btn-outline:hover {
-        background: var(--pastel-lilac);
-        color: white;
-        border-color: var(--pastel-lilac);
-      }
-
-      .mobile-menu-btn {
-        display: none;
-        flex-direction: column;
-        gap: 4px;
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 0.5rem;
-        position: relative;
-        z-index: 1001;
-      }
-
-      .mobile-menu-btn span {
-        width: 25px;
-        height: 3px;
-        background: var(--dark-text);
-        transition: all 0.3s ease;
-        border-radius: 2px;
-        display: block;
-      }
-
-      .mobile-menu-btn:hover span {
-        background: var(--accent);
-      }
-
-      .mobile-menu-btn.active span:nth-child(1) {
-        transform: rotate(45deg) translate(7px, 7px);
-      }
-
-      .mobile-menu-btn.active span:nth-child(2) {
-        opacity: 0;
-      }
-
-      .mobile-menu-btn.active span:nth-child(3) {
-        transform: rotate(-45deg) translate(7px, -7px);
-      }
-
-      .hero {
-        height: 100vh;
-        display: flex;
-        align-items: center;
-        color: var(--dark-text);
-        position: relative;
-        overflow: hidden;
-        background: linear-gradient(
-          135deg,
-          var(--pastel-pink) 0%,
-          var(--pastel-lavender) 100%
-        );
-      }
-
-      .hero::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" opacity="0.03"><path fill="%23FF6B8B" d="M500,200c150,0,250,100,250,250S650,700,500,700S250,600,250,450S350,200,500,200z"/></svg>');
-        background-size: 600px;
-        animation: float 20s infinite linear;
-      }
-
-      @keyframes float {
-        0% {
-          background-position: 0 0;
-        }
-        100% {
-          background-position: 600px 600px;
-        }
-      }
-
-      .hero-content {
-        max-width: 700px;
-        margin: 0 auto;
-        text-align: center;
-        position: relative;
-        z-index: 2;
-        animation: fadeInUp 1s ease;
-      }
-
-      @keyframes fadeInUp {
-        from {
-          opacity: 0;
-          transform: translateY(30px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .hero h1 {
-        font-family: "Playfair Display", serif;
-        font-size: 4rem;
-        margin-bottom: 1.5rem;
-        color: var(--dark-text);
-        line-height: 1.1;
-      }
-
-      .hero p {
-        font-size: 1.3rem;
-        margin-bottom: 2.5rem;
-        opacity: 0.9;
-        line-height: 1.6;
-      }
-
-      .hero-buttons {
-        display: flex;
-        gap: 1.5rem;
-        justify-content: center;
-        margin-top: 2rem;
-      }
-
-      .floating-elements {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        top: 0;
-        left: 0;
-        overflow: hidden;
-        z-index: 1;
-      }
-
-      .floating-element {
-        position: absolute;
-        background: rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        animation: floatElement 15s infinite linear;
-      }
-
-      .floating-element:nth-child(1) {
-        width: 80px;
-        height: 80px;
-        top: 20%;
-        left: 10%;
-        animation-delay: 0s;
-      }
-
-      .floating-element:nth-child(2) {
-        width: 120px;
-        height: 120px;
-        top: 60%;
-        left: 80%;
-        animation-delay: -5s;
-      }
-
-      .floating-element:nth-child(3) {
-        width: 60px;
-        height: 60px;
-        top: 80%;
-        left: 20%;
-        animation-delay: -10s;
-      }
-
-      @keyframes floatElement {
-        0% {
-          transform: translateY(0) rotate(0deg);
-          opacity: 0.7;
-        }
-        50% {
-          transform: translateY(-20px) rotate(180deg);
-          opacity: 1;
-        }
-        100% {
-          transform: translateY(0) rotate(360deg);
-          opacity: 0.7;
-        }
-      }
-
-      .features {
-        padding: 6rem 0;
-        background: white;
-      }
-
-      .section-title {
-        text-align: center;
-        margin-bottom: 4rem;
-      }
-
-      .section-title h2 {
-        font-family: "Playfair Display", serif;
-        font-size: 3rem;
-        color: var(--dark-text);
-        margin-bottom: 1rem;
-      }
-
-      .section-title p {
-        font-size: 1.2rem;
-        max-width: 600px;
-        margin: 0 auto;
-        color: var(--dark-text);
-        opacity: 0.8;
-      }
-
-      .features-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-        gap: 2.5rem;
-      }
-
-      .feature-card {
-        background: white;
-        padding: 2.5rem 2rem;
-        border-radius: 20px;
-        text-align: center;
-        transition: all 0.4s ease;
-        box-shadow: var(--shadow);
-        border: 1px solid rgba(0, 0, 0, 0.03);
-        position: relative;
-        overflow: hidden;
-      }
-
-      .feature-card::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 5px;
-        background: linear-gradient(
-          135deg,
-          var(--pastel-pink),
-          var(--pastel-lilac)
-        );
-      }
-
-      .feature-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-      }
-
-      .feature-icon {
-        font-size: 3.5rem;
-        margin-bottom: 1.5rem;
-        background: linear-gradient(135deg, var(--accent), var(--pastel-lilac));
-        background-clip: text;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        display: inline-block;
-        transition: all 0.3s ease;
-      }
-
-      .feature-card:hover .feature-icon {
-        transform: scale(1.1);
-      }
-
-      .feature-card h3 {
-        color: var(--dark-text);
-        margin-bottom: 1rem;
-        font-size: 1.5rem;
-      }
-
-      .feature-card p {
-        color: var(--dark-text);
-        line-height: 1.6;
-        opacity: 0.8;
-      }
-
-      .services-preview {
-        padding: 6rem 0;
-        background: linear-gradient(
-          135deg,
-          var(--pastel-lavender) 0%,
-          var(--pastel-lilac) 100%
-        );
-        position: relative;
-        overflow: hidden;
-      }
-
-      .services-preview::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" opacity="0.03"><polygon fill="%23FF6B8B" points="500,200 650,450 500,700 350,450"/></svg>');
-        background-size: 500px;
-        animation: float 25s infinite linear;
-      }
-
-      .services-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-        gap: 2rem;
-        position: relative;
-        z-index: 2;
-      }
-
-      .service-card {
-        background: rgba(255, 255, 255, 0.9);
-        border-radius: 20px;
-        overflow: hidden;
-        box-shadow: var(--shadow);
-        transition: all 0.4s ease;
-        backdrop-filter: blur(10px);
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-      }
-
-      .service-card:hover {
-        transform: translateY(-10px) scale(1.02);
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-      }
-
-      .service-image {
-        height: 200px;
-        background: linear-gradient(
-          135deg,
-          var(--pastel-pink),
-          var(--pastel-lilac)
-        );
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 3.5rem;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .service-image::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(
-          135deg,
-          rgba(255, 255, 255, 0.2),
-          transparent
-        );
-      }
-
-      .service-content {
-        padding: 2rem;
-        display: flex;
-        flex-direction: column;
-        flex-grow: 1;
-      }
-
-      .service-content h3 {
-        color: var(--dark-text);
-        margin-bottom: 1rem;
-        font-size: 1.4rem;
-      }
-
-      .service-content p {
-        color: var(--dark-text);
-        margin-bottom: 1.5rem;
-        line-height: 1.6;
-        opacity: 0.8;
-        flex-grow: 1;
-      }
-
-      .service-price {
-        font-size: 1.5rem;
-        font-weight: bold;
-        color: var(--accent);
-        margin-bottom: 1rem;
-      }
-
-      .service-meta {
-        display: flex;
-        justify-content: space-between;
-        color: var(--dark-text);
-        font-size: 0.9rem;
-        opacity: 0.7;
-        margin-top: auto;
-      }
-
-      .cta-section {
-        padding: 5rem 0;
-        background: linear-gradient(
-          135deg,
-          var(--pastel-pink) 0%,
-          var(--pastel-lavender) 100%
-        );
-        text-align: center;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .cta-section::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" opacity="0.03"><circle fill="%23FF6B8B" cx="500" cy="500" r="200"/></svg>');
-        background-size: 400px;
-        animation: float 20s infinite linear;
-      }
-
-      .cta-content {
-        max-width: 700px;
-        margin: 0 auto;
-        position: relative;
-        z-index: 2;
-      }
-
-      .cta-content h2 {
-        font-family: "Playfair Display", serif;
-        font-size: 3rem;
-        margin-bottom: 1.5rem;
-        color: var(--dark-text);
-      }
-
-      .cta-content p {
-        font-size: 1.2rem;
-        margin-bottom: 2.5rem;
-        opacity: 0.9;
-      }
-
-      @keyframes pulse {
-        0% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.05);
-        }
-        100% {
-          transform: scale(1);
-        }
-      }
-
-      .pulse {
-        animation: pulse 2s infinite;
-      }
-
-      footer {
-        background: var(--dark-text);
-        color: white;
-        padding: 4rem 0 1.5rem;
-      }
-
-      .footer-content {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 3rem;
-        margin-bottom: 3rem;
-      }
-
-      .footer-section h3 {
-        margin-bottom: 1.5rem;
-        color: var(--pastel-pink);
-        font-size: 1.3rem;
-      }
-
-      .footer-section p {
-        margin-bottom: 1rem;
-        opacity: 0.8;
-        line-height: 1.6;
-      }
-
-      .footer-links {
-        list-style: none;
-      }
-
-      .footer-links li {
-        margin-bottom: 0.8rem;
-      }
-
-      .footer-links a {
-        color: rgba(255, 255, 255, 0.8);
-        text-decoration: none;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .footer-links a:hover {
-        color: var(--pastel-pink);
-        transform: translateX(5px);
-      }
-
-      .social-links {
-        display: flex;
-        gap: 1rem;
-        margin-top: 1.5rem;
-      }
-
-      .social-links a {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 50%;
-        color: white;
-        transition: all 0.3s ease;
-      }
-
-      .social-links a:hover {
-        background: var(--accent);
-        transform: translateY(-3px);
-      }
-
-      .footer-bottom {
-        text-align: center;
-        padding-top: 2rem;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        opacity: 0.7;
-      }
-
-      @media (max-width: 1024px) {
-        .nav-links {
-          gap: 0.8rem;
-        }
-
-        .nav-links a {
-          padding: 0.4rem 0.8rem;
-          font-size: 0.9rem;
-        }
-
-        .btn {
-          padding: 0.5rem 1rem;
-          font-size: 0.85rem;
-        }
-      }
-
-      @media (max-width: 768px) {
-        .navbar {
-          height: 60px;
-        }
-
-        .logo {
-          font-size: 1.6rem;
-        }
-
-        .logo i {
-          font-size: 1.3rem;
-        }
-
-        .mobile-menu-btn {
-          display: flex;
-        }
-
-        .nav-links {
-          position: fixed;
-          top: 80px;
-          left: 0;
-          width: 100%;
-          background: white;
-          flex-direction: column;
-          padding: 2rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-          transform: translateY(-100%);
-          opacity: 0;
-          transition: all 0.3s ease;
-          z-index: 999;
-        }
-
-        .nav-links.active {
-          transform: translateY(0);
-          opacity: 1;
-        }
-
-        .nav-links a {
-          padding: 1rem;
-          text-align: center;
-          border-radius: 10px;
-          margin-bottom: 0.5rem;
-        }
-
-        .auth-buttons {
-          flex-direction: column;
-          width: 100%;
-          gap: 0.5rem;
-        }
-
-        .auth-buttons .btn {
-          width: 100%;
-          justify-content: center;
-        }
-
-        .hero {
-          padding: 100px 0 60px;
-          min-height: 80vh;
-          height: auto;
-        }
-
-        .hero h1 {
-          font-size: 2.8rem;
-          line-height: 1.2;
-        }
-
-        .hero p {
-          font-size: 1.1rem;
-        }
-
-        .hero-buttons {
-          flex-direction: column;
-          align-items: center;
-          gap: 1rem;
-        }
-
-        .hero-buttons .btn {
-          width: 100%;
-          max-width: 300px;
-          justify-content: center;
-        }
-
-        .section-title h2 {
-          font-size: 2.2rem;
-        }
-
-        .section-title p {
-          font-size: 1rem;
-          padding: 0 10px;
-        }
-
-        .features {
-          padding: 4rem 0;
-        }
-
-        .container {
-          padding: 0 15px;
-        }
-
-        .features-grid {
-          grid-template-columns: 1fr;
-          gap: 1.5rem;
-        }
-
-        .services-grid {
-          grid-template-columns: 1fr;
-          gap: 1.5rem;
-          padding: 0;
-        }
-
-        .service-card {
-          margin: 0;
-          max-width: 100%;
-          width: 100%;
-        }
-
-        .service-content {
-          padding: 1.5rem;
-        }
-
-        .service-content h3 {
-          font-size: 1.2rem;
-        }
-
-        .service-price {
-          font-size: 1.3rem;
-        }
-
-        .cta-section {
-          padding: 4rem 0;
-        }
-
-        .cta-content h2 {
-          font-size: 2rem;
-        }
-
-        .cta-content p {
-          font-size: 1rem;
-        }
-
-        .footer-content {
-          grid-template-columns: 1fr;
-          gap: 2rem;
-        }
-      }
-
-      @media (max-width: 480px) {
-        .logo {
-          font-size: 1.4rem;
-        }
-
-        .container {
-          padding: 0 10px;
-        }
-
-        .hero {
-          padding: 80px 0 40px;
-        }
-
-        .hero h1 {
-          font-size: 2.2rem;
-        }
-
-        .hero p {
-          font-size: 1rem;
-        }
-
-        .section-title h2 {
-          font-size: 1.8rem;
-        }
-
-        .page-header {
-          padding: 120px 0 60px;
-        }
-
-        .page-header h1 {
-          font-size: 2rem;
-        }
-
-        .page-header p {
-          font-size: 1rem;
-        }
-
-        .btn {
-          padding: 0.5rem 1rem;
-          font-size: 0.85rem;
-        }
-
-        .service-content h3 {
-          font-size: 1.1rem;
-        }
-
-        .service-meta {
-          font-size: 0.8rem;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <header id="header">
-      <div class="container">
-        <nav class="navbar">
-          <div class="logo">
-            <i class="fas fa-spa"></i>
-            Raddison Salon
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Discover 24K Looks Salon in Pune for premium hair, skin, makeup and beauty experiences.">
+  <title>24K Looks Salon | Premium Salon in Pune</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="24K Looks Salon home" data-salon-brand></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a class="active" href="#home">Home</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a class="nav-cta" href="#contact">Visit Us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home" aria-label="24K Looks Salon highlights">
+      <article class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1800&q=88')">
+        <div class="container hero-content">
+          <div class="hero-copy">
+            <span class="eyebrow">Welcome to 24K Looks</span>
+            <h1>Your beauty, our passion.</h1>
+            <p>A considered salon experience created around your personal style in Pune.</p>
+            <div class="hero-actions">
+              <a class="btn" href="#services">Explore Services</a>
+              <a class="btn btn-outline" href="#contact">Plan a Visit</a>
+            </div>
           </div>
-
-          <button class="mobile-menu-btn" id="mobileMenuBtn">
-            <span></span>
-            <span></span>
-            <span></span>
-          </button>
-
-          <ul class="nav-links" id="navLinks">
-            <li><a href="index.html" class="nav-link active">Home</a></li>
-            <li><a href="services.html" class="nav-link">Services</a></li>
-            <li>
-              <a href="appointment.html" class="nav-link">Book Appointment</a>
-            </li>
-            <li><a href="about.html" class="nav-link">About Us</a></li>
-            <li><a href="contact.html" class="nav-link">Contact</a></li>
-            <li><a href="admin.html" class="nav-link">Admin</a></li>
-          </ul>
-        </nav>
-      </div>
-    </header>
-
-    <section class="hero">
-      <div class="floating-elements">
-        <div class="floating-element"></div>
-        <div class="floating-element"></div>
-        <div class="floating-element"></div>
-      </div>
-      <div class="container">
-        <div class="hero-content">
-          <h1>Experience Luxury Beauty at Raddison Salon</h1>
-          <p>
-            Indulge in our premium beauty treatments and transform your look
-            with our expert stylists. Your journey to confidence starts here.
-          </p>
-          <div class="hero-buttons">
-            <a href="appointment.html" class="btn btn-primary pulse">
-              <i class="fas fa-calendar-check"></i> Book Appointment
-            </a>
-            <a href="services.html" class="btn btn-outline">
-              <i class="fas fa-spa"></i> Our Services
-            </a>
+        </div>
+      </article>
+      <article class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1800&q=88')">
+        <div class="container hero-content">
+          <div class="hero-copy">
+            <span class="eyebrow">Personal, polished, effortless</span>
+            <h1>Discover your signature look.</h1>
+            <p>Thoughtful beauty services designed to feel natural and distinctly yours.</p>
+            <div class="hero-actions"><a class="btn" href="#gallery">View Gallery</a></div>
           </div>
+        </div>
+      </article>
+      <article class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?auto=format&fit=crop&w=1800&q=88')">
+        <div class="container hero-content">
+          <div class="hero-copy">
+            <span class="eyebrow">Hair, skin and beauty</span>
+            <h1>Time for you, beautifully spent.</h1>
+            <p>A relaxing destination for the finishing touches that lift confidence.</p>
+            <div class="hero-actions"><a class="btn" href="#contact">Get in Touch</a></div>
+          </div>
+        </div>
+      </article>
+      <button class="hero-arrow prev" type="button" aria-label="Previous slide"><i class="fa-solid fa-arrow-left"></i></button>
+      <button class="hero-arrow next" type="button" aria-label="Next slide"><i class="fa-solid fa-arrow-right"></i></button>
+      <div class="hero-dots" aria-label="Choose slide">
+        <button class="hero-dot active" type="button" aria-label="Slide 1"></button>
+        <button class="hero-dot" type="button" aria-label="Slide 2"></button>
+        <button class="hero-dot" type="button" aria-label="Slide 3"></button>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="container about-grid">
+        <div class="about-images">
+          <img class="main-image" src="https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?auto=format&fit=crop&w=900&q=85" alt="Elegant salon interior" loading="lazy">
+          <img class="detail-image" src="https://images.unsplash-image.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=600&q=85" alt="Salon styling detail" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=600&q=85'">
+        </div>
+        <div class="about-copy">
+          <span class="eyebrow">The 24K experience</span>
+          <h2>A little luxury, made personal.</h2>
+          <p>24K Looks Salon brings together warm hospitality, careful attention and a stylish salon setting in Pune. Every visit is shaped around how you want to look and feel.</p>
+          <p>Our interiors and services are designed to create a calm, welcoming pause from the pace of the day.</p>
+          <a class="text-link" href="#services">Discover our services <i class="fa-solid fa-arrow-right"></i></a>
         </div>
       </div>
     </section>
 
-    <section class="features">
+    <section class="services" id="services">
       <div class="container">
-        <div class="section-title">
-          <h2>Why Choose Raddison Salon?</h2>
-          <p>We provide exceptional beauty experiences with a personal touch</p>
+        <div class="section-heading">
+          <span class="eyebrow">Our services</span>
+          <h2>Beauty, thoughtfully curated.</h2>
+          <p>Explore a refined selection of salon services. Detailed offerings and prices can be added here from the salon's confirmed menu.</p>
         </div>
-        <div class="features-grid">
-          <div class="feature-card">
-            <div class="feature-icon">
-              <i class="fas fa-star"></i>
-            </div>
-            <h3>Expert Stylists</h3>
-            <p>
-              Our certified professionals have years of experience in beauty and
-              hair care, trained in the latest techniques.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div class="feature-icon">
-              <i class="fas fa-gem"></i>
-            </div>
-            <h3>Premium Products</h3>
-            <p>
-              We use only the highest quality, cruelty-free products from
-              renowned brands for all our treatments.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div class="feature-icon">
-              <i class="fas fa-clock"></i>
-            </div>
-            <h3>Flexible Timing</h3>
-            <p>
-              Book appointments at your convenience with our flexible scheduling
-              system, including weekend availability.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="services-preview">
-      <div class="container">
-        <div class="section-title">
-          <h2>Featured Premium Services</h2>
-          <p>Experience our exclusive luxury treatments</p>
-        </div>
-        <div class="services-grid" id="featuredServicesGrid"></div>
-      </div>
-    </section>
-
-    <section class="cta-section">
-      <div class="container">
-        <div class="cta-content">
-          <h2>Ready for Your Transformation?</h2>
-          <p>
-            Book your appointment today and experience the Raddison difference
-          </p>
-          <a
-            href="appointment.html"
-            class="btn btn-primary pulse"
-            style="padding: 1rem 2.5rem; font-size: 1.1rem"
-          >
-            <i class="fas fa-calendar-plus"></i> Schedule Now
+        <div class="service-grid">
+          <a class="service-card wide" href="#contact">
+            <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1100&q=85" alt="Hair styling service" loading="lazy">
+            <div class="service-card-content"><h3>Hair</h3><p>Cutting, styling, colour and hair care shaped for you.</p><span class="text-link">Know More</span></div>
+          </a>
+          <a class="service-card" href="#contact">
+            <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=85" alt="Facial and skin care" loading="lazy">
+            <div class="service-card-content"><h3>Skin</h3><p>Relaxing treatments for a refreshed glow.</p><span class="text-link">Know More</span></div>
+          </a>
+          <a class="service-card" href="#contact">
+            <img src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=900&q=85" alt="Makeup look" loading="lazy">
+            <div class="service-card-content"><h3>Makeup</h3><p>Expressive, elegant looks for every occasion.</p><span class="text-link">Know More</span></div>
+          </a>
+          <a class="service-card wide" href="#contact">
+            <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1100&q=85" alt="Nail care" loading="lazy">
+            <div class="service-card-content"><h3>Nails & Grooming</h3><p>Finishing touches, manicure, nail art and beauty grooming.</p><span class="text-link">Know More</span></div>
           </a>
         </div>
       </div>
     </section>
 
-    <footer>
+    <section class="gallery" id="gallery">
       <div class="container">
-        <div class="footer-content">
-          <div class="footer-section">
-            <h3>Raddison Salon</h3>
-            <p>
-              Your destination for premium beauty and wellness services.
-              Experience luxury like never before.
-            </p>
-            <div class="social-links">
-              <a href="#"><i class="fab fa-facebook-f"></i></a>
-              <a href="#"><i class="fab fa-instagram"></i></a>
-              <a href="#"><i class="fab fa-twitter"></i></a>
-              <a href="#"><i class="fab fa-pinterest"></i></a>
-            </div>
-          </div>
-          <div class="footer-section">
-            <h3>Quick Links</h3>
-            <ul class="footer-links">
-              <li>
-                <a href="index.html"
-                  ><i class="fas fa-chevron-right"></i> Home</a
-                >
-              </li>
-              <li>
-                <a href="services.html"
-                  ><i class="fas fa-chevron-right"></i> Services</a
-                >
-              </li>
-              <li>
-                <a href="appointment.html"
-                  ><i class="fas fa-chevron-right"></i> Book Appointment</a
-                >
-              </li>
-              <li>
-                <a href="about.html"
-                  ><i class="fas fa-chevron-right"></i> About Us</a
-                >
-              </li>
-              <li>
-                <a href="contact.html"
-                  ><i class="fas fa-chevron-right"></i> Contact</a
-                >
-              </li>
-            </ul>
-          </div>
-          <div class="footer-section">
-            <h3>Contact Info</h3>
-            <p><i class="fas fa-map-marker-alt"></i> 123 Beauty Street, City</p>
-            <p><i class="fas fa-phone"></i> +1 234 567 8900</p>
-            <p><i class="fas fa-envelope"></i> info@raddisonsalon.com</p>
+        <div class="section-heading center">
+          <span class="eyebrow">Salon moments</span>
+          <h2>A glimpse of the look.</h2>
+        </div>
+        <div class="gallery-grid">
+          <button class="gallery-item" type="button" aria-label="Open gallery image 1"><img src="https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?auto=format&fit=crop&w=1000&q=85" alt="Premium salon interior" loading="lazy"></button>
+          <button class="gallery-item" type="button" aria-label="Open gallery image 2"><img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=700&q=85" alt="Hair salon experience" loading="lazy"></button>
+          <button class="gallery-item" type="button" aria-label="Open gallery image 3"><img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=700&q=85" alt="Beauty treatment" loading="lazy"></button>
+          <button class="gallery-item" type="button" aria-label="Open gallery image 4"><img src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=700&q=85" alt="Makeup transformation" loading="lazy"></button>
+          <button class="gallery-item" type="button" aria-label="Open gallery image 5"><img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=85" alt="Professional styling" loading="lazy"></button>
+          <button class="gallery-item" type="button" aria-label="Open gallery image 6"><img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=700&q=85" alt="Nail care" loading="lazy"></button>
+        </div>
+        <div class="gallery-actions"><a class="btn" data-instagram href="#" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i>&nbsp; Follow on Instagram</a></div>
+      </div>
+    </section>
+
+    <section class="reviews" id="reviews">
+      <div class="container reviews-layout">
+        <div class="review-heading">
+          <span class="eyebrow">The 24K experience</span>
+          <h2>What our clients say</h2>
+          <p>Sample review content is shown for this prototype and should be replaced with verified customer feedback.</p>
+          <a class="btn" href="/feedback">Share Your Experience</a>
+          <div class="visitor-card">
+            <span>You're visitor number</span>
+            <strong>#<b data-visitor-count>1</b></strong>
           </div>
         </div>
-        <div class="footer-bottom">
-          <p>&copy; 2025 Raddison Salon. All rights reserved.</p>
+        <div class="review-cards">
+          <article class="review-card">
+            <span class="sample-label">Sample review</span>
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“A beautiful, welcoming salon experience. The attention to detail made the visit feel special.”</blockquote>
+            <strong>— Sample Client A</strong>
+          </article>
+          <article class="review-card">
+            <span class="sample-label">Sample review</span>
+            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“The calm interiors and personalised care stood out. This is a lovely place to take time for yourself.”</blockquote>
+            <strong>— Sample Client B</strong>
+          </article>
         </div>
       </div>
-    </footer>
+    </section>
 
-    <script>
-      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-      const navLinks = document.getElementById("navLinks");
+    <section class="contact" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-panel">
+          <span class="eyebrow">Visit 24K Looks</span>
+          <h2>We would love to welcome you.</h2>
+          <div class="contact-details">
+            <div class="contact-detail"><i class="fa-solid fa-location-dot"></i><span>Pune, Maharashtra, India<br><small>Exact address: to be confirmed</small></span></div>
+            <div class="contact-detail"><i class="fa-solid fa-phone"></i><a data-phone href="#">+91 00000 00000</a></div>
+            <div class="contact-detail"><i class="fa-solid fa-envelope"></i><a data-email data-email-text="true" href="#">hello@24klookssalon.com</a></div>
+          </div>
+          <div class="contact-actions">
+            <a class="btn" data-maps href="#" target="_blank" rel="noopener noreferrer">Get Directions</a>
+            <a class="btn" data-whatsapp href="#" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i>&nbsp; WhatsApp</a>
+          </div>
+        </div>
+        <div class="map-frame" aria-label="Map location">
+          <iframe src="https://www.google.com/maps?q=Pune%2C%20Maharashtra%2C%20India&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map showing Pune"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
 
-      if (mobileMenuBtn && navLinks) {
-        mobileMenuBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          navLinks.classList.toggle("active");
-          mobileMenuBtn.classList.toggle("active");
-        });
-      }
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" data-salon-brand aria-label="24K Looks Salon"></a>
+          <p>Premium salon experiences with a personal touch, from hair and skin to beauty and grooming in Pune.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Explore</h3>
+          <a href="#about">About Us</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="/feedback">Share Feedback</a>
+        </div>
+        <div class="footer-col">
+          <h3>Find Us</h3>
+          <p>Pune, Maharashtra, India</p>
+          <a data-phone href="#">+91 00000 00000</a>
+          <a data-email data-email-text="true" href="#">hello@24klookssalon.com</a>
+          <div class="social-row">
+            <a data-instagram href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a data-maps href="#" target="_blank" rel="noopener noreferrer" aria-label="Directions"><i class="fa-solid fa-location-dot"></i></a>
+            <a data-whatsapp href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">© <span data-year></span> 24K Looks Salon. All rights reserved.</div>
+    </div>
+  </footer>
 
-      function setActiveNavLink() {
-        const currentPage =
-          window.location.pathname.split("/").pop() || "index.html";
-        const navLinks = document.querySelectorAll(".nav-links a");
-
-        navLinks.forEach((link) => {
-          const linkPage = link.getAttribute("href");
-          if (linkPage === currentPage) {
-            link.classList.add("active");
-          } else {
-            link.classList.remove("active");
-          }
-        });
-      }
-
-      window.addEventListener("scroll", function () {
-        const header = document.getElementById("header");
-        if (window.scrollY > 50) {
-          header.classList.add("scrolled");
-        } else {
-          header.classList.remove("scrolled");
-        }
-      });
-
-      const observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.style.opacity = 1;
-              entry.target.style.transform = "translateY(0)";
-            }
-          });
-        },
-        { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-      );
-
-      document.addEventListener("DOMContentLoaded", function () {
-        const animatedElements = document.querySelectorAll(
-          ".feature-card, .service-card"
-        );
-
-        animatedElements.forEach((el) => {
-          el.style.opacity = 0;
-          el.style.transform = "translateY(20px)";
-          el.style.transition = "opacity 0.6s ease, transform 0.6s ease";
-          observer.observe(el);
-        });
-
-        setActiveNavLink();
-      });
-
-      document.addEventListener("click", function (e) {
-        if (
-          !e.target.closest(".navbar") &&
-          navLinks.classList.contains("active")
-        ) {
-          navLinks.classList.remove("active");
-        }
-      });
-
-      async function fetchPremiumServices() {
-        try {
-          const response = await fetch("/api/premium");
-          const services = await response.json();
-          displayPremiumServices(services.slice(0, 3));
-        } catch (error) {
-          console.error("Error fetching premium services:", error);
-        }
-      }
-
-      function displayPremiumServices(services) {
-        const servicesGrid = document.querySelector(".services-grid");
-        servicesGrid.innerHTML = "";
-
-        services.forEach((service) => {
-          const serviceCard = document.createElement("div");
-          serviceCard.className = "service-card";
-          serviceCard.innerHTML = `
-                    <div class="service-image">
-                        <i class="fas fa-crown"></i>
-                    </div>
-                    <div class="service-content">
-                        <h3>${service.service_name}</h3>
-                        <p>${service.description}</p>
-                        <div class="service-price">Starting from ₹${service.price}</div>
-                        <div class="service-meta">
-                            <span><i class="fas fa-clock"></i> ${service.duration_minutes} mins</span>
-                            <span><i class="fas fa-star"></i> Premium Service</span>
-                        </div>
-                    </div>
-                `;
-          servicesGrid.appendChild(serviceCard);
-        });
-      }
-
-      document.addEventListener("DOMContentLoaded", function () {
-        fetchPremiumServices();
-      });
-    </script>
-  </body>
+  <div class="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Gallery image preview">
+    <button class="lightbox-close" type="button" aria-label="Close preview">×</button>
+    <img src="" alt="Expanded gallery preview">
+  </div>
+  <script src="/assets/config.js"></script>
+  <script src="/assets/site.js"></script>
+</body>
 </html>

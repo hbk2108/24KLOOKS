@@ -99,6 +99,10 @@ app.get('/', (req, res) => {
     });
 });
 
+app.get('/feedback', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'feedback.html'));
+});
+
 app.get('/health', (req, res) => {
     const fs = require('fs');
     const publicDir = path.join(__dirname, 'public');
@@ -161,7 +165,7 @@ app.post('/api/services', (req, res) => {
     }
     
     const premiumValue = is_premium ? 1 : 0;
-    const serviceDescription = description && description.trim() ? description.trim() : null;
+    const serviceDescription = description || null;
     
     const query = 'INSERT INTO Services (service_name, description, price, duration_minutes, is_premium) VALUES (?, ?, ?, ?, ?)';
     
@@ -189,7 +193,7 @@ app.put('/api/services/:id', (req, res) => {
     }
     
     const premiumValue = is_premium ? 1 : 0;
-    const serviceDescription = description && description.trim() ? description.trim() : null;
+    const serviceDescription = description || null;
     
     const query = 'UPDATE Services SET service_name = ?, description = ?, price = ?, duration_minutes = ?, is_premium = ? WHERE service_id = ?';
     
@@ -245,7 +249,7 @@ app.post('/api/staff', (req, res) => {
     }
     const s = salary !== undefined ? parseFloat(salary) : 0;
     const q = 'INSERT INTO Staff (full_name, role, phone, email, hire_date, salary) VALUES (?, ?, ?, ?, CURDATE(), ?)';
-    db.query(q, [full_name.trim(), role.trim(), phone.trim(), email.trim(), s], (err, result) => {
+    db.query(q, [full_name, role, phone, email, s], (err, result) => {
         if (err) {
             console.error('Error creating staff:', err);
             if (err.code === 'ER_DUP_ENTRY') {
@@ -268,7 +272,7 @@ app.put('/api/staff/:id', (req, res) => {
     }
     const s = salary !== undefined ? parseFloat(salary) : 0;
     const q = 'UPDATE Staff SET full_name = ?, role = ?, phone = ?, email = ?, salary = ? WHERE staff_id = ?';
-    db.query(q, [full_name.trim(), role.trim(), phone.trim(), email.trim(), s, id], (err, result) => {
+    db.query(q, [full_name, role, phone, email, s, id], (err, result) => {
         if (err) {
             console.error('Error updating staff:', err);
             res.status(500).json({ error: 'Failed to update staff' });
@@ -348,10 +352,6 @@ app.post('/api/customers', (req, res) => {
         return;
     }
 
-    full_name = full_name.trim();
-    phone = phone.trim();
-    email = email.trim().toLowerCase();
-
     const findQuery = 'SELECT customer_id FROM Customers WHERE phone = ? OR email = ? LIMIT 1';
     db.query(findQuery, [phone, email], (findErr, findResults) => {
         if (findErr) {
@@ -423,7 +423,7 @@ app.post('/api/appointments', (req, res) => {
         return;
     }
 
-    const appointmentNotes = notes && notes.trim() ? notes.trim() : null;
+    const appointmentNotes = notes || null;
 
     const query = 'INSERT INTO Appointments (customer_id, staff_id, service_id, appointment_date, appointment_time, notes) VALUES (?, ?, ?, ?, ?, ?)';
     const proceedInsert = (finalStaffId) => {
@@ -748,7 +748,7 @@ app.post('/api/messages', (req, res) => {
         return;
     }
     const q = 'INSERT INTO Messages (name, email, subject, message) VALUES (?, ?, ?, ?)';
-    db.query(q, [name.trim(), email.trim().toLowerCase(), subject || null, message.trim()], (err, result) => {
+    db.query(q, [name, email, subject || null, message], (err, result) => {
         if (err) {
             console.error('Error saving message:', err);
             res.status(500).json({ error: 'Failed to save message' });
@@ -881,7 +881,7 @@ app.post('/api/admins', (req, res) => {
             return;
         }
         const q = 'INSERT INTO Admins (username, password_hash) VALUES (?, ?)';
-        db.query(q, [username.trim(), hash], (err, result) => {
+        db.query(q, [username, hash], (err, result) => {
             if (err) {
                 console.error('Error creating admin:', err);
                 if (err.code === 'ER_DUP_ENTRY') {
@@ -1048,10 +1048,6 @@ app.put('/api/customers/:id', (req, res) => {
         res.status(400).json({ error: 'full_name, phone and email are required' });
         return;
     }
-
-    full_name = full_name.trim();
-    phone = phone.trim();
-    email = email.trim().toLowerCase();
 
     const query = 'UPDATE Customers SET full_name = ?, phone = ?, email = ? WHERE customer_id = ?';
     db.query(query, [full_name, phone, email, id], (err, result) => {
