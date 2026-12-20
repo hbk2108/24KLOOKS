@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Meet the founders and team at 24K Looks Salon Pune.">
+  <title>Our Team | 24K Looks Salon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="24K Looks Salon home" data-salon-brand></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav aria-label="Primary navigation"><ul class="nav-links">
+        <li><a href="/">Home</a></li><li><a class="active" href="/team.html">Our Team</a></li><li><a href="/services.html">Services</a></li>
+        <li><a href="/#gallery">Gallery</a></li><li><a href="/#reviews">Reviews</a></li><li><a href="/#contact">Contact</a></li>
+        <li><a class="nav-cta" href="/appointment.html">Book Now</a></li>
+      </ul></nav>
+    </div>
+  </header>
+
+  <main class="team-page">
+    <div class="container">
+      <section class="founder-story">
+        <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1000&q=85" alt="Salon team and founders" loading="lazy">
+        <div class="founder-copy">
+          <span class="eyebrow">Our founders' story</span>
+          <h2>Made for Pune, shaped around you.</h2>
+          <p>24K Looks Salon began with a simple idea: beauty should feel personal, welcoming and relaxed. This story section is ready for the founders' real names, history and photos to replace the editable introduction.</p>
+          <p>Our team brings that philosophy to every appointment—balancing individual style with thoughtful, attentive care.</p>
+        </div>
+      </section>
+
+      <div class="section-heading center">
+        <span class="eyebrow">Meet the team</span>
+        <h2>People behind the experience.</h2>
+      </div>
+      <div class="team-grid" id="team-grid" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script src="/assets/config.js"></script>
+  <script src="/assets/site.js"></script>
+  <script>
+    const grid = document.querySelector("#team-grid");
+    fetch("/api/staff").then((response) => response.json()).then((staff) => {
+      grid.innerHTML = staff.map((member) => {
+        const initials = member.full_name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpper();
+        return `
+          <article class="team-card">
+            <div class="team-card-image" aria-hidden="true">${initials}</div>
+            <div class="team-card-content">
+              <h3>${member.full_name}</h3>
+              <p>${member.role}</p>
+            </div>
+          </article>`;
+      }).join("") || "<p>No team members are currently listed.</p>";
+    }).catch(() => {
+      grid.innerHTML = "<p>Team profiles could not be loaded. Please refresh the page.</p>";
+    });
+  </script>
+</body>
+</html>

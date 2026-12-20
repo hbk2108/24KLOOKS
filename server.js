@@ -8,6 +8,8 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const SALON_OPEN_MINUTES = 9 * 60;
+const SALON_CLOSE_MINUTES = 20 * 60;
 
 const dbConfig = {
     host: process.env.DB_HOST,
@@ -415,6 +417,13 @@ app.post('/api/appointments', (req, res) => {
         return;
     }
 
+    const today = new Date();
+    const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    if (appointment_date < todayString) {
+        res.status(409).json({ error: 'Past dates cannot be used for appointments' });
+        return;
+    }
+
     if (/^\d{2}:\d{2}$/.test(appointment_time)) {
         appointment_time = appointment_time + ':00';
     }
@@ -424,6 +433,23 @@ app.post('/api/appointments', (req, res) => {
     }
 
     const appointmentNotes = notes || null;
+
+    const validateOperationalWindow = (duration) => {
+        const [reqHour, reqMin] = appointment_time.split(':').map(Number);
+        const requestedTimeMinutes = reqHour * 60 + reqMin;
+        const requestedEndMinutes = requestedTimeMinutes + duration;
+
+        if (requestedTimeMinutes < SALON_OPEN_MINUTES || requestedEndMinutes > SALON_CLOSE_MINUTES) {
+            res.status(409).json({
+                error: `Appointments must fit within salon hours: 09:00 AM to 08:00 PM. This service needs ${duration} minutes.`,
+                salon_opens: '09:00',
+                salon_closes: '20:00',
+                latest_start: `${String(Math.floor((SALON_CLOSE_MINUTES - duration) / 60)).padStart(2, '0')}:${String((SALON_CLOSE_MINUTES - duration) % 60).padStart(2, '0')}`
+            });
+            return false;
+        }
+        return true;
+    };
 
     const query = 'INSERT INTO Appointments (customer_id, staff_id, service_id, appointment_date, appointment_time, notes) VALUES (?, ?, ?, ?, ?, ?)';
     const proceedInsert = (finalStaffId) => {
@@ -461,6 +487,8 @@ app.post('/api/appointments', (req, res) => {
         const [reqHour, reqMin] = appointment_time.split(':').map(Number);
         const requestedTimeMinutes = reqHour * 60 + reqMin;
         const requestedEndMinutes = requestedTimeMinutes + requestedDuration;
+
+        if (!validateOperationalWindow(requestedDuration)) return;
 
         if (staff_id === null) {
             const detailedQuery = `
@@ -591,46 +619,90 @@ app.put('/api/appointments/:id/staff', (req, res) => {
 });
 
 app.get('/api/available-slots', (req, res) => {
-    const { date, staff_id } = req.query;
+    const { date, staff_id, service_id } = req.query;
     
     if (!date) {
         res.status(400).json({ error: 'Date is required' });
         return;
     }
     
-    let query = `
-        SELECT appointment_time 
-        FROM Appointments 
-        WHERE appointment_date = ? AND status = 'Scheduled'
-    `;
-    
-    let params = [date];
-    
-    if (staff_id) {
-        query += ' AND staff_id = ?';
-        params.push(staff_id);
-    }
-    
-    db.query(query, params, (err, results) => {
-        if (err) {
-            console.error('Error fetching booked slots:', err);
-            res.status(500).json({ error: 'Failed to fetch available slots' });
+    db.query('SELECT duration_minutes FROM Services WHERE service_id = ?', [service_id || 0], (durationErr, serviceRows) => {
+        if (durationErr) {
+            res.status(500).json({ error: 'Failed to read service duration' });
             return;
         }
-        
-        const allSlots = [];
-        for (let hour = 9; hour <= 18; hour++) {
-            for (let minute = 0; minute < 60; minute += 30) {
-                if (hour === 18 && minute > 0) break;
-                const timeSlot = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}:00`;
-                allSlots.push(timeSlot);
-            }
+        const duration = serviceRows.length ? serviceRows[0].duration_minutes : 60;
+
+        let query = `
+            SELECT a.appointment_time, s.duration_minutes, a.staff_id
+            FROM Appointments a
+            JOIN Services s ON a.service_id = s.service_id
+            WHERE a.appointment_date = ? AND a.status = 'Scheduled'
+        `;
+        const params = [date];
+        if (staff_id) {
+            query += ' AND a.staff_id = ?';
+            params.push(staff_id);
         }
-        
-        const bookedTimes = results.map(row => row.appointment_time);
-        const availableSlots = allSlots.filter(slot => !bookedTimes.includes(slot));
-        
-        res.json(availableSlots);
+
+        db.query(query, params, (err, appointments) => {
+            if (err) {
+                console.error('Error fetching booked slots:', err);
+                res.status(500).json({ error: 'Failed to fetch available slots' });
+                return;
+            }
+
+            db.query('SELECT COUNT(*) AS staff_count FROM Staff', [], (staffErr, staffRows) => {
+                if (staffErr) {
+                    res.status(500).json({ error: 'Failed to check staff availability' });
+                    return;
+                }
+                const staffCount = staffRows[0].staff_count;
+                const slots = [];
+                for (let start = SALON_OPEN_MINUTES; start + duration <= SALON_CLOSE_MINUTES; start += 30) {
+                    const end = start + duration;
+
+                    if (staff_id) {
+                        const overlap = appointments.some((appointment) => {
+                            const [hour, minute] = String(appointment.appointment_time).split(':').map(Number);
+                            const bookedStart = hour * 60 + minute;
+                            const bookedEnd = bookedStart + appointment.duration_minutes;
+                            return start < bookedEnd && end > bookedStart;
+                        });
+                        if (!overlap) {
+                            slots.push(`${String(Math.floor(start / 60)).padStart(2, '0')}:${String(start % 60).padStart(2, '0')}:00`);
+                        }
+                    } else {
+                        const busyStaffIds = new Set();
+                        appointments.forEach((appointment) => {
+                            const [hour, minute] = String(appointment.appointment_time).split(':').map(Number);
+                            const bookedStart = hour * 60 + minute;
+                            const bookedEnd = bookedStart + appointment.duration_minutes;
+                            if (start < bookedEnd && end > bookedStart) busyStaffIds.add(appointment.staff_id);
+                        });
+                        if (busyStaffIds.size < staffCount) {
+                            slots.push(`${String(Math.floor(start / 60)).padStart(2, '0')}:${String(start % 60).padStart(2, '0')}:00`);
+                        }
+                    }
+                }
+                res.json({
+                    date,
+                    service_duration: duration,
+                    salon_opens: '09:00',
+                    salon_closes: '20:00',
+                    slots
+                });
+            });
+        });
+    });
+});
+
+app.get('/api/operating-hours', (req, res) => {
+    res.json({
+        opens: '09:00',
+        closes: '20:00',
+        label: 'Open daily, 9:00 AM to 8:00 PM',
+        note: 'The latest start time depends on the selected service duration.'
     });
 });
 
@@ -667,6 +739,19 @@ app.get('/api/available-staff', (req, res) => {
     };
 
     getServiceDuration((err, requestedDuration) => {
+        const [reqHour, reqMin] = time.split(':').map(Number);
+        const requestedTimeMinutes = reqHour * 60 + reqMin;
+        const requestedEndMinutes = requestedTimeMinutes + requestedDuration;
+        if (requestedTimeMinutes < SALON_OPEN_MINUTES || requestedEndMinutes > SALON_CLOSE_MINUTES) {
+            res.status(409).json({
+                error: 'This start time does not allow the selected service to finish before closing.',
+                salon_opens: '09:00',
+                salon_closes: '20:00',
+                latest_start: `${String(Math.floor((SALON_CLOSE_MINUTES - requestedDuration) / 60)).padStart(2, '0')}:${String((SALON_CLOSE_MINUTES - requestedDuration) % 60).padStart(2, '0')}`,
+                staff: []
+            });
+            return;
+        }
         const appointmentsQuery = `
             SELECT 
                 a.staff_id,
@@ -685,10 +770,6 @@ app.get('/api/available-staff', (req, res) => {
                 res.status(500).json({ error: 'Database error' });
                 return;
             }
-            const [reqHour, reqMin] = time.split(':').map(Number);
-            const requestedTimeMinutes = reqHour * 60 + reqMin;
-            const requestedEndMinutes = requestedTimeMinutes + requestedDuration;
-
             const isStaffBusy = (staffId) => {
                 const staffAppointments = appointments.filter(a => a.staff_id === staffId);
                 

@@ -96,6 +96,15 @@ INSERT INTO Services (service_name, description, price, duration_minutes, is_pre
 ('Manicure', 'Complete nail care for hands', 1000.00, 45, 0),
 ('Pedicure', 'Complete nail care for feet', 1000.00, 60, 0);
 
+-- Makeup, nail and grooming services
+INSERT INTO Services (service_name, description, price, duration_minutes, is_premium) VALUES
+('Party Makeup', 'Professional makeup for a party or special evening', 2200.00, 75, 0),
+('Natural Makeup Look', 'Light, polished makeup for a natural everyday finish', 1500.00, 60, 0),
+('Gel Nail Extensions', 'Structured gel nail extensions with a basic finish', 1800.00, 90, 0),
+('Nail Art Service', 'Custom nail art added to a manicure or gel service', 800.00, 45, 0),
+('Eyebrow Shaping', 'Precision eyebrow shaping and grooming', 300.00, 20, 0),
+('Threading Combo', 'Eyebrow, upper-lip and chin threading', 350.00, 30, 0);
+
 INSERT INTO Services (service_name, description, price, duration_minutes, is_premium) VALUES
 ('Luxury Spa Package', 'Complete spa experience with massage, facial, and body treatment', 3500.00, 180, 1),
 ('Gold Facial Treatment', 'Premium facial with 24k gold infusion for ultimate rejuvenation', 1800.00, 90, 1),
